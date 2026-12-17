@@ -12,7 +12,7 @@ let data;
 function getState() {
   const p = new URLSearchParams(location.hash.slice(1));
   return {
-    player: p.get('player') || localStorage.getItem(STORAGE_KEY) || '',
+    player: p.get('player') || '',
     season: p.get('season') || String(data.seasons[0]),
     view: p.get('view') || '',
   };
@@ -220,7 +220,10 @@ window.addEventListener('hashchange', render);
 try {
   data = await (await fetch('data.json', { cache: 'no-cache' })).json();
   document.getElementById('footer').textContent = `Data updated ${new Date(data.generatedAt).toLocaleString('en-GB')}`;
-  render();
+  const saved = localStorage.getItem(STORAGE_KEY);
+  // Push the remembered player on top of the picker so Back returns to the name screen.
+  if (!location.hash.slice(1) && saved && data.players.includes(saved)) go({ player: saved });
+  else render();
 } catch (e) {
   app.innerHTML = `<p>Couldn't load stats. Run <code>npm run build</code> first.</p>`;
   console.error(e);
